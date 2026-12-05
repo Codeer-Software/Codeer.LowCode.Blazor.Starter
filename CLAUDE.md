@@ -89,6 +89,12 @@
 各 Controller の `[Authorize]`、`Client/wwwroot/login.html` と `Client/LoginInfo.cs`（`Program.cs` / `NavigationService.cs` のログイン遷移）、
 `Infrastructure/DataService.cs` の現在ユーザー解決（前段認証のヘッダから取るか固定値にする）。
 
+### サブパスで公開する（`https://host/portal/` のように、サイトのルート以外に置くとき）
+
+触るのは 1 か所: `Client/wwwroot/index.html` の `<base href="/" />` を `<base href="/portal/" />` にする（末尾の `/` が必要）。
+IIS ではサイトの下に同じパス（`/portal`）の「アプリケーション」として配置する（仮想ディレクトリや URL 書き換えでは置かない。`Program.cs` に `UsePathBase` も足さない）。
+ホストのコードで URL を書き足すときは先頭に `/` を付けない（`"api/..."`・`"login.html"`。`/` 始まりはサイトのルートを指すので、サブパスで届かなくなる）。
+
 ## 共通の構成
 
 - `LowCodeApp.Server`（デスクトップは `LowCodeApp.Wpf` / `LowCodeApp.WinForms`）: サーバー。`Program.cs` で `SystemConfig` に appsettings を流し込み、
