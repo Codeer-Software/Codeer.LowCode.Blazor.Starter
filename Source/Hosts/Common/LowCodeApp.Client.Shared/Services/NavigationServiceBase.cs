@@ -19,13 +19,13 @@ namespace LowCodeApp.Client.Shared.Services
             _navigationManager = navigationManager;
         }
 
-        public string GetModuleUrl(string moduleSegment) => $"/{GetCurrentPageFrame()}/{moduleSegment}";
+        public string GetModuleUrl(string moduleSegment) => $"{BasePath}{GetCurrentPageFrame()}/{moduleSegment}";
 
-        public string GetModuleUrl(string pageFrameSegment, string moduleSegment) => $"/{pageFrameSegment}/{moduleSegment}";
+        public string GetModuleUrl(string pageFrameSegment, string moduleSegment) => $"{BasePath}{pageFrameSegment}/{moduleSegment}";
 
-        public string GetModuleDataUrl(string moduleSegment, string idSegment) => $"/{GetCurrentPageFrame()}/{moduleSegment}/{idSegment}";
+        public string GetModuleDataUrl(string moduleSegment, string idSegment) => $"{BasePath}{GetCurrentPageFrame()}/{moduleSegment}/{idSegment}";
 
-        public string GetModuleDataUrl(string pageFrameSegment, string moduleSegment, string idSegment) => $"/{pageFrameSegment}/{moduleSegment}/{idSegment}";
+        public string GetModuleDataUrl(string pageFrameSegment, string moduleSegment, string idSegment) => $"{BasePath}{pageFrameSegment}/{moduleSegment}/{idSegment}";
 
         public void NavigateTo(string url) => _navigationManager.NavigateTo(url);
 
@@ -33,6 +33,9 @@ namespace LowCodeApp.Client.Shared.Services
 
         public Dictionary<string, List<string>> GetQueryParameters()
             => QueryHelpers.ParseQuery(new Uri(_navigationManager.Uri).Query).ToDictionary(e => e.Key, e => e.Value.Select(e => e ?? string.Empty).ToList());
+
+        //アプリのベースパス (index.html の base href。ルート直下なら "/"、サブパスで公開するなら "/portal/" など)
+        string BasePath => new Uri(_navigationManager.BaseUri).AbsolutePath;
 
         string GetCurrentPageFrame()
             => _navigationManager.Uri.Substring(_navigationManager.BaseUri.Length).Split('/').FirstOrDefault() ?? string.Empty;

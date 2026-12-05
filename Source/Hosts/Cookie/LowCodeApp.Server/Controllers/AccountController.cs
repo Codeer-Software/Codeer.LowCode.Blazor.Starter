@@ -120,7 +120,7 @@ namespace LowCodeApp.Server.Controllers
             if (!mobile)
             {
                 var provider = await _externalLogins.GetSignOutProviderAsync(User);
-                if (provider != null) return Ok(new LogoutResult { Redirect = $"/api/account/logout/{provider}" });
+                if (provider != null) return Ok(new LogoutResult { Redirect = $"{Request.PathBase}/api/account/logout/{provider}" });
             }
 
             await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
@@ -131,8 +131,8 @@ namespace LowCodeApp.Server.Controllers
         [HttpGet("logout/{provider}"), Audit(AuditCategory.Authentication)]
         public async Task<IActionResult> ExternalLogout(string provider)
         {
-            if (Request.Headers["Sec-Fetch-Site"] == "cross-site") return Redirect("/");
-            return await _externalLogins.SignOutAsync(this, provider, LoginPage);
+            if (Request.Headers["Sec-Fetch-Site"] == "cross-site") return Redirect($"{Request.PathBase}/");
+            return await _externalLogins.SignOutAsync(this, provider, Request.PathBase + LoginPage);
         }
     }
 }

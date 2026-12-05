@@ -20,6 +20,8 @@
     }
   }, window.loginTexts || {});
 
+  //アプリのトップ (login.html のあるフォルダ。ルート直下なら "/"、サブパスで公開していれば "/portal/" など)
+  const appRoot = new URL("./", location.href).pathname;
   const params = new URLSearchParams(location.search);
   const redirect = sanitizeReturnUrl(params.get("returnUrl"));
   //二要素認証の 2 段階目に持ち越す 1 段階目の入力
@@ -39,7 +41,7 @@
   (async function init() {
     let options = null;
     try {
-      const res = await fetch("/api/account/login_options", { credentials: "include", cache: "no-store" });
+      const res = await fetch("api/account/login_options", { credentials: "include", cache: "no-store" });
       if (res.ok) options = await res.json();
     } catch { }
     options = options || {};
@@ -72,7 +74,7 @@
   function providerUrl(p) {
     const name = p.name ?? p.Name;
     const persistent = el("IsPersistent")?.checked ? "&persistent=true" : "";
-    return `/api/account/login/${encodeURIComponent(name)}?returnUrl=${encodeURIComponent(redirect)}${persistent}`;
+    return `api/account/login/${encodeURIComponent(name)}?returnUrl=${encodeURIComponent(redirect)}${persistent}`;
   }
 
   el("LoginForm").addEventListener("submit", async (e) => {
@@ -143,7 +145,7 @@
 
   async function postLogin(body) {
     const token = await getAntiforgeryToken();
-    return await fetch("/api/account/login", {
+    return await fetch("api/account/login", {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-ANTIFORGERY-TOKEN": token },
       body: JSON.stringify(body),
@@ -156,11 +158,11 @@
   }
   //サインイン後: Cookie でユーザーが取れることを確かめてからアプリへ
   async function enterApp() {
-    const me = await fetch("/api/account/current_user", { credentials: "include", cache: "no-store" });
+    const me = await fetch("api/account/current_user", { credentials: "include", cache: "no-store" });
     if (me.ok) {
       const j = await me.json();
       const uid = (j?.value ?? j?.Value ?? "").trim();
-      if (uid) { location.href = redirect === "" ? "/" : redirect; return; }
+      if (uid) { location.href = redirect === "" ? appRoot : redirect; return; }
     }
     showError();
   }
@@ -188,7 +190,7 @@
     el("Password").value = "";
   }
   async function getAntiforgeryToken() {
-    try { await fetch("/api/account/antiforgery", { credentials: "include", cache: "no-store" }); } catch { }
+    try { await fetch("api/account/antiforgery", { credentials: "include", cache: "no-store" }); } catch { }
     return document.cookie.split("; ").find(x => x.startsWith("X-ANTIFORGERY-TOKEN="))?.split("=")[1] ?? "";
   }
   function showError(message) {
@@ -200,8 +202,8 @@
     el("ErrorMessage").style.display = "none";
   }
   function sanitizeReturnUrl(u) {
-    if (!u || !u.startsWith("/") || u.startsWith("//") || u.startsWith("/\\")) return "/";
-    if (/[\x00-\x1f\x7f]/.test(u)) return "/";
+    if (!u || !u.startsWith("/") || u.startsWith("//") || u.startsWith("/\\")) return appRoot;
+    if (/[\x00-\x1f\x7f]/.test(u)) return appRoot;
     return u;
   }
 })();

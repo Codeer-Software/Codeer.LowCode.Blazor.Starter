@@ -27,8 +27,9 @@ namespace LowCodeApp.Client
         /// <summary>ログイン画面 (login.html) へ抜ける。今の画面を returnUrl に積む (ログイン後に戻る)。</summary>
         public static void NavigateToLogin(NavigationManager nav)
         {
-            var returnUrl = "/" + nav.ToBaseRelativePath(nav.Uri);
-            nav.NavigateTo(returnUrl == "/" ? "login.html" : "login.html?returnUrl=" + Uri.EscapeDataString(returnUrl), forceLoad: true);
+            var basePath = new Uri(nav.BaseUri).AbsolutePath;
+            var returnUrl = basePath + nav.ToBaseRelativePath(nav.Uri);
+            nav.NavigateTo(returnUrl == basePath ? "login.html" : "login.html?returnUrl=" + Uri.EscapeDataString(returnUrl), forceLoad: true);
         }
     }
 }

@@ -14,9 +14,9 @@ namespace LowCodeApp.Client.Shared.Services
         public static void AddSharedServices(this IServiceCollection services)
         {
             //Extras の機能は共通の API (/api/extras) に送るので設定不要。ここに並ぶのはファイル取込の API
-            BulkFileReader.ParseFileEndPoint = "/api/module_data/parse_file";
-            BulkFileTransferService.ListFileByDataEndPoint = "/api/module_data/list_file_by_data";
-            BulkFileTransferService.BulkSubmitEndPoint = "/api/module_data/bulk_submit";
+            BulkFileReader.ParseFileEndPoint = "api/module_data/parse_file";
+            BulkFileTransferService.ListFileByDataEndPoint = "api/module_data/list_file_by_data";
+            BulkFileTransferService.BulkSubmitEndPoint = "api/module_data/bulk_submit";
 
             services.AddScoped<IAppInfoService, AppInfoService>();
             services.AddScoped<IModuleDataService, ModuleDataService>();

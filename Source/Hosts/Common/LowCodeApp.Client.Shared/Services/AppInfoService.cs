@@ -65,7 +65,7 @@ namespace LowCodeApp.Client.Shared.Services
 
             var hotReloadTask = InitializeHotReloadAsync();
 
-            using var designDataStream = await _http.GetFromStreamAsync($"/api/module_data/design");
+            using var designDataStream = await _http.GetFromStreamAsync($"api/module_data/design");
             _design = DesignDataTransferLogic.ToDesignData(designDataStream);
 
             var localizeTask = this.CreateLocalizeService();
@@ -93,20 +93,20 @@ namespace LowCodeApp.Client.Shared.Services
 
         public async Task<MemoryStream?> GetResourceAsync(string resourcePath)
         {
-            var result = await _http.GetAsync($"/api/module_data/resource?resource={resourcePath}", false);
+            var result = await _http.GetAsync($"api/module_data/resource?resource={resourcePath}", false);
             if (result == null) return null;
             return (MemoryStream)await result.Content.ReadAsStreamAsync();
         }
 
         async Task InitializeHotReloadAsync()
         {
-            _config ??= await _http.GetFromJsonAsync<SystemConfigForFront>($"/api/module_data/config");
+            _config ??= await _http.GetFromJsonAsync<SystemConfigForFront>($"api/module_data/config");
             if (_config?.UseHotReload != true || _hubConnection != null) return;
 
             //ハブの URL は HttpClient の接続先から作る (MAUI / WPF の WebView ではページの origin がサーバーではないため)
             var hubUrl = _httpClient.BaseAddress != null
                 ? new Uri(_httpClient.BaseAddress, "hot_reload_hub")
-                : _navigationManager.ToAbsoluteUri("/hot_reload_hub");
+                : _navigationManager.ToAbsoluteUri("hot_reload_hub");
             _hubConnection = new HubConnectionBuilder()
                 .WithUrl(hubUrl)
                 .Build();

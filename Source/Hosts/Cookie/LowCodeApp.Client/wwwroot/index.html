@@ -74,9 +74,9 @@
 
       const safe = sanitizeReturnUrl(location.pathname + location.search + location.hash);
       if (safe === "/" || safe === "") {
-        location.replace("/login.html");
+        location.replace("login.html");
       } else {
-        location.replace(`/login.html?returnUrl=${encodeURIComponent(safe)}`);
+        location.replace(`login.html?returnUrl=${encodeURIComponent(safe)}`);
       }
     })();
   </script>

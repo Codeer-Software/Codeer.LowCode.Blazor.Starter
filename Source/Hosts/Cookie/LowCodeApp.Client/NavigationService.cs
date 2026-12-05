@@ -24,7 +24,7 @@ namespace LowCodeApp.Client
         {
             //外部 IdP のログアウトはブラウザ遷移が要るので、サーバーが遷移先 URL を返したらそこへ遷移する
             var result = await _http.PostAsJsonAsync<string, LogoutResult>("api/account/logout", "");
-            _nav.NavigateTo(string.IsNullOrEmpty(result?.Redirect) ? "/" : result.Redirect, true);
+            _nav.NavigateTo(string.IsNullOrEmpty(result?.Redirect) ? _nav.BaseUri : result.Redirect, true);
         }
     }
 }
