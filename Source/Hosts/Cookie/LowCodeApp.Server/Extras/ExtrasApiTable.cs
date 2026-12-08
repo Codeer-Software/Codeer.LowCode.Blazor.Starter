@@ -7,6 +7,7 @@ using Codeer.LowCode.Blazor.Extras.Server.Auth;
 using Codeer.LowCode.Blazor.Extras.Server.Excel;
 using Codeer.LowCode.Blazor.Extras.Server.Jobs;
 using Codeer.LowCode.Blazor.Extras.Server.Mail;
+using Codeer.LowCode.Blazor.Extras.Server.Mention;
 using Codeer.LowCode.Blazor.Extras.Server.WebApi;
 using LowCodeApp.Server.Infrastructure;
 using LowCodeApp.Server.Jobs;
@@ -31,6 +32,12 @@ namespace LowCodeApp.Server.Extras
                 new WebApiApi(SystemConfig.Instance.WebApi),
                 //承認フロー (ApprovalFlowField)
                 new ApprovalApi(SystemConfig.Instance.Mail, MailSenderTable.Create),
+                //メンションの通知メール (RichTextField)。メールは応答を返した後に送るので、送信履歴を書くための DataService をユーザー Id を固定して渡す
+                new MentionApi(SystemConfig.Instance.Mail, MailSenderTable.Create, userId =>
+                {
+                    var dataService = new DataService(userId);
+                    return new MentionMailScope(dataService.ModuleDataIO, dataService);
+                }),
                 //AI チャット (AIChatField)。Agent は Extras/AIChatAgentTable で選ばれる
                 new AIChatApi(AIChatAgentTable.Service),
                 //意味検索の再索引 (SemanticSearchField)。バックグラウンドで動くので、ユーザー Id を固定した DataService を渡す
