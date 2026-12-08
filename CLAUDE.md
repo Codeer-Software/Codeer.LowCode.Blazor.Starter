@@ -133,6 +133,7 @@ Source/Hosts/Common/LowCodeApp.Designer/bin/Debug/net10.0-windows/LowCodeApp.Des
 - VS Code: ルートの `.vscode/launch.json` に **Server** / **Designer** 構成がある（Cookie と `DesignProjects/Project/design`。デザインプロジェクトをリネームしたら `Project` を置換する）。拡張は C# Dev Kit
 - **サーバーの扱い**: ユーザーが VS / VS Code で起動していればそれを使う（勝手に止めない・再起動しない。再起動が必要なときはその旨を伝える）。起動していなければ Claude Code が上の `dotnet run` をバックグラウンドで起動してよい（動作確認用。自分で起動したものは自分で止めてよい）。ユーザーに「起動しないで」「止めて」と言われたらやめる
 - C# を変えたら Server / Designer の再ビルドと再起動が必要。デザインの変更はデプロイだけで反映（スクリプト変更はサーバー再起動）
+- **`dotnet build` が `error CLB0001` で止まったらライセンスの問題**（開発ライセンスかトライアルがあるマシンでだけビルドできる。デザイナも同じ理由でビルドできない）。C# やビルドの設定を書き換えて回避しない。エラーの文で分ける: 「混み合っています」→ しばらくしてからビルドし直す／「ライセンスサーバーにも接続できません」→ ネットワークにつなぐか、次の手順で登録する／それ以外（トライアルの期間終了・期限切れ・開発ライセンスでない）→ ライセンスを登録する。登録は `Source/Hosts/Common/LowCodeApp.LicenseRegisterCli`（ライセンスが無くてもビルドできる）を自分で `dotnet build` し、できた `bin` 以下の `LowCodeApp.LicenseRegisterCli.exe` のフルパスを入れた `"<exeのフルパス>" activate -k "<ライセンスキー>" -c "<登録名>"` を示して、**管理者権限のターミナルで**ユーザーに実行してもらう（昇格が要るので AI は実行できない。ライセンスキーは聞かずにプレースホルダのまま示す）。ネットにつながらない環境は `activate -o` で登録データを作り、取得したライセンス文字列を `import -i <ファイル>` で取り込む（オンラインマニュアルの「ライセンス」）。登録が済んだと言われたら `dotnet build` し直して通ることを確かめる
 
 ## appsettings リファレンス（`appsettings.json` / `appsettings.Development.json`）
 
