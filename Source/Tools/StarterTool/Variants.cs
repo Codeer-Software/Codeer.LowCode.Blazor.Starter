@@ -27,19 +27,21 @@
     }
 
     /// <summary>One application variant and how the VS template describes it.</summary>
+    /// <param name="TemplateName">File name of the solution .vstemplate (kept as is so installed templates stay the same template).</param>
+    /// <param name="DisplayName">Template name shown in Visual Studio's "Create a new project" (the vstemplate &lt;Name&gt;).</param>
     /// <param name="IsTemplate">false = kept in the repository (solution generated, debug copy exported) but not shipped as a VS template.
     /// Public templates are Cookie (the default, no suffix), Maui, Wpf and WinForms; MultiTenant stays as a host for maintenance.</param>
     /// <param name="InAllSolution">false = the variant's own projects stay out of the maintainer solution (Source/Codeer.LowCode.Blazor.Starter.sln)
     /// and are opened from the variant's own Source/Hosts/&lt;Variant&gt;/LowCodeApp.sln instead. Used for Maui, whose workload makes the
     /// all-in-one solution slow to load and debug. Solutions are only for editing; the VSIX is packed from the project folders.</param>
-    public record Variant(string Name, string TemplateName, string ZipName, string Description, string[] PlatformTags, string[] ProjectTypeTags, VariantProject[] Projects, bool IsTemplate = true, bool InAllSolution = true)
+    public record Variant(string Name, string TemplateName, string DisplayName, string ZipName, string Description, string[] PlatformTags, string[] ProjectTypeTags, VariantProject[] Projects, bool IsTemplate = true, bool InAllSolution = true)
     {
         static VariantProject Own(string name, string folder, bool deploy = false) => new(name, ProjectSource.Own, folder, Deploy: deploy);
         static VariantProject Common(string name, string folder, bool inVsix = true) => new(name, ProjectSource.Common, folder, InVsix: inVsix);
         static VariantProject From(string variant, string name, string folder) => new(name, ProjectSource.Borrowed, folder, variant);
 
-        static Variant Web(string name, string templateName, string zipName, string authType, bool isTemplate = true) => new(
-            name, templateName, zipName, $"Create Codeer.LowCode.Blazor with {authType} authorization.",
+        static Variant Web(string name, string templateName, string displayName, string zipName, string authType, bool isTemplate = true) => new(
+            name, templateName, displayName, zipName, $"Create Elaphos with {authType} authorization.",
             Array.Empty<string>(), new[] { "web" },
             new[]
             {
@@ -54,8 +56,8 @@
             },
             IsTemplate: isTemplate);
 
-        static Variant Desktop(string name) => new(
-            name, $"Codeer.LowCode.Blazor.{name}", $"Codeer.LowCode.Blazor.Template.{name}.zip", $"Create Codeer.LowCode.Blazor on {name}",
+        static Variant Desktop(string name, string displayName) => new(
+            name, $"Codeer.LowCode.Blazor.{name}", displayName, $"Codeer.LowCode.Blazor.Template.{name}.zip", $"Create Elaphos on {name}",
             new[] { "windows" }, new[] { "desktop" },
             new[]
             {
@@ -70,12 +72,12 @@
             //There is no "no authentication" variant: an application without a login is made by removing the
             //authentication from Cookie (see CLAUDE.md). The former Normal host was retired in 2026-09.
             //The default template: no suffix in the template name / zip.
-            Web("Cookie", "Codeer.LowCode.Blazor", "Codeer.LowCode.Blazor.Template.zip", "Cookie"),
+            Web("Cookie", "Codeer.LowCode.Blazor", "Elaphos", "Codeer.LowCode.Blazor.Template.zip", "Cookie"),
             //.NET MAUI (Android/iOS) client only. It is a thin client of an existing Cookie-variant server, so the app content
             //follows the server's design files without a store release. The server, designer and license tools come from the
             //Cookie template; this one adds just the mobile app (and Client.Shared, which it references).
-            new("Maui", "Codeer.LowCode.Blazor.Maui", "Codeer.LowCode.Blazor.Template.Maui.zip",
-                "Create a .NET MAUI (Android/iOS) client for a Codeer.LowCode.Blazor server with Cookie authorization.",
+            new("Maui", "Codeer.LowCode.Blazor.Maui", "Elaphos (MAUI)", "Codeer.LowCode.Blazor.Template.Maui.zip",
+                "Create a .NET MAUI (Android/iOS) client for an Elaphos server with Cookie authorization.",
                 new[] { "android", "ios" }, new[] { "mobile" },
                 new[]
                 {
@@ -84,12 +86,12 @@
                 },
                 //Debug the mobile app from Source/Hosts/Maui/LowCodeApp.sln (with the Cookie server running from its own solution).
                 InAllSolution: false),
-            Desktop("Wpf"),
-            Desktop("WinForms"),
+            Desktop("Wpf", "Elaphos (WPF)"),
+            Desktop("WinForms", "Elaphos (WinForms)"),
             //Batch jobs are not a variant: the Cookie server has a job mode (dotnet LowCodeApp.Server.dll job <name>, Server/Jobs).
             //Multi-tenant (ASP.NET Core Identity + per-tenant design/data). Kept here as a host, not templated yet.
-            new("MultiTenant", "Codeer.LowCode.Blazor.MultiTenant", "Codeer.LowCode.Blazor.Template.MultiTenant.zip",
-                "Create Codeer.LowCode.Blazor with multi-tenant authorization.",
+            new("MultiTenant", "Codeer.LowCode.Blazor.MultiTenant", "Elaphos (MultiTenant)", "Codeer.LowCode.Blazor.Template.MultiTenant.zip",
+                "Create Elaphos with multi-tenant authorization.",
                 Array.Empty<string>(), new[] { "web" },
                 new[]
                 {

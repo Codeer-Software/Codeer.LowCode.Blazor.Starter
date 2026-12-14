@@ -132,7 +132,7 @@ namespace StarterTool
             var sb = new StringBuilder();
             sb.AppendLine(@"<VSTemplate Version=""3.0.0"" xmlns=""http://schemas.microsoft.com/developer/vstemplate/2005"" Type=""ProjectGroup"">");
             sb.AppendLine(@"  <TemplateData>");
-            sb.AppendLine($"    <Name>{variant.TemplateName}</Name>");
+            sb.AppendLine($"    <Name>{variant.DisplayName}</Name>");
             sb.AppendLine($"    <Description>{variant.Description}</Description>");
             sb.AppendLine(@"    <ProjectType>CSharp</ProjectType>");
             sb.AppendLine(@"    <LanguageTag>csharp</LanguageTag>");

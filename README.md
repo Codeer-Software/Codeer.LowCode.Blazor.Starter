@@ -2,7 +2,7 @@
 
 > **セキュリティのお知らせ (2026-11):** 旧版の問題を修正した版を公開しています。更新が必要なパッケージとホストコードは [GHSA-xc7q-chrv-mc7m](https://github.com/Codeer-Software/Codeer.LowCode.Blazor.Manual/security/advisories/GHSA-xc7q-chrv-mc7m) を参照してください。
 
-[Codeer.LowCode.Blazor](https://www.nuget.org/packages/Codeer.LowCode.Blazor) でアプリケーションを始めるための、すぐビルドできるスターターソリューション集です。
+[Elaphos](https://www.nuget.org/packages/Codeer.LowCode.Blazor)（NuGet パッケージ ID：`Codeer.LowCode.Blazor`）でアプリケーションを始めるための、すぐビルドできるスターターソリューション集です。
 `Source/Hosts/` 配下のフォルダ 1 つがアプリケーションのバリアント 1 種類で、それぞれ `LowCodeApp` という名前の完全なソリューションになっています（フレームワークは NuGet パッケージ参照）。
 
 ## いちばん早い始め方: AI エージェントに全部やらせる
@@ -40,10 +40,10 @@ C# のホスト側を変えたいときはリポジトリのルートで起動�
 
 | フォルダ | 内容 | Visual Studio テンプレート名 |
 |---|---|---|
-| `Source/Hosts/Cookie/` | Blazor WebAssembly クライアント + ASP.NET Core サーバー。Cookie 認証（ユーザーテーブルでパスワード検証）。**これが既定** | `Codeer.LowCode.Blazor` |
-| `Source/Hosts/Maui/` | .NET MAUI（Android / iOS）クライアントのみ。`Cookie` サーバーのシンクライアント（サーバー・デザイナ・ツールは `Cookie` から作る） | `Codeer.LowCode.Blazor.Maui` |
-| `Source/Hosts/Wpf/` | 単体で動くデスクトップアプリ（WPF + BlazorWebView。サーバー機能を同一プロセスに内包） | `Codeer.LowCode.Blazor.Wpf` |
-| `Source/Hosts/WinForms/` | 単体で動くデスクトップアプリ（WinForms + BlazorWebView。サーバー機能を同一プロセスに内包） | `Codeer.LowCode.Blazor.WinForms` |
+| `Source/Hosts/Cookie/` | Blazor WebAssembly クライアント + ASP.NET Core サーバー。Cookie 認証（ユーザーテーブルでパスワード検証）。**これが既定** | `Elaphos` |
+| `Source/Hosts/Maui/` | .NET MAUI（Android / iOS）クライアントのみ。`Cookie` サーバーのシンクライアント（サーバー・デザイナ・ツールは `Cookie` から作る） | `Elaphos (MAUI)` |
+| `Source/Hosts/Wpf/` | 単体で動くデスクトップアプリ（WPF + BlazorWebView。サーバー機能を同一プロセスに内包） | `Elaphos (WPF)` |
+| `Source/Hosts/WinForms/` | 単体で動くデスクトップアプリ（WinForms + BlazorWebView。サーバー機能を同一プロセスに内包） | `Elaphos (WinForms)` |
 
 Entra ID / Google / AWS Cognito / 汎用 OIDC でのログインは `appsettings` の `ExternalLogins` セクションに書くだけで足せます（Codeer.LowCode.Blazor.Extras の `docs/ExternalLogin.md`）。TOTP など他の認証を組む場合も `Cookie` を土台にします（cookie 認証の枝葉を差し替えるだけで済みます）。
 ユーザーモジュールのログインアカウント契約にセッションの印の列（`DbColumnSessionStamp`）を足すと、発行済みの Cookie をパスワード変更・停止・管理者の失効ボタン（`SessionRevokeButtonField`）でサーバー側から失効できます（Codeer.LowCode.Blazor.Extras の `docs/Authentication.md`）。
@@ -110,4 +110,4 @@ Entra ID / Google / AWS Cognito / 汎用 OIDC でのログインは `appsettings
 
 ## ライセンス
 
-このリポジトリのファイルは MIT ライセンスです。Codeer.LowCode.Blazor 本体は商用製品で、独自のライセンスがあります。
+このリポジトリのファイルは MIT ライセンスです。Elaphos 本体は商用製品で、独自のライセンスがあります。

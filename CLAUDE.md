@@ -3,8 +3,9 @@
 この文書は AI エージェント（Claude Code / Codex / GitHub Copilot）に共通の説明と作業ルール。エージェントごとに違うのは許可・フックの設定ファイルと
 ツールの名前だけで、Claude Code の分は末尾の「Claude Code 固有」、Codex / GitHub Copilot の分は `AGENTS.md` にある。
 
-このリポジトリは Codeer.LowCode.Blazor（Blazor 向けローコードフレームワーク、NuGet 配布の商用製品）で
+このリポジトリは Elaphos（Blazor 向けローコードフレームワーク、NuGet 配布の商用製品）で
 アプリケーションを始めるための**ビルド可能な完成形**。<!-- maintainer-only -->リポジトリでは `Source/Hosts/` 配下のフォルダ 1 つ＝ホストアプリ 1 種類（セットアップで顧客の作業フォルダに書き出されるのは Cookie ホスト 1 つで、`Source/` 直下にプロジェクトが並ぶ）。<!-- /maintainer-only -->
+製品名は Elaphos（NuGet パッケージ ID・名前空間・リポジトリ名は `Codeer.LowCode.Blazor` のまま）。
 
 用語: **ホスト**＝デザインプロジェクト（画面・データ・スクリプト＝ローコードで作る中身）を動かす C# アプリケーション。
 このリポジトリにあるのはホスト。デザインプロジェクトはデザイナ（またはテンプレート CLI）で作り、ホストの `DesignFileDirectory` にデプロイする。
@@ -70,7 +71,7 @@
 <!-- maintainer-only -->
 ## バリアントの選び方
 
-公開しているホストは 4 つ。**既定は `Cookie`**（Visual Studio テンプレート名も接尾辞なしの `Codeer.LowCode.Blazor`）。
+公開しているホストは 4 つ。**既定は `Cookie`**（Visual Studio テンプレート名も接尾辞なしの `Elaphos`）。
 
 | フォルダ | 用途 | 選ぶ基準 |
 |---|---|---|

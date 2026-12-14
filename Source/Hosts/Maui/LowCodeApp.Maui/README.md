@@ -1,6 +1,6 @@
 # LowCodeApp (.NET MAUI client)
 
-Android / iOS client for a Codeer.LowCode.Blazor server (Cookie authentication variant).
+Android / iOS client for an Elaphos server (Cookie authentication variant).
 The app is a thin client: it downloads the design files from the server at startup, so changing the
 application content only needs a new design deployment on the server, not a new store release.
 

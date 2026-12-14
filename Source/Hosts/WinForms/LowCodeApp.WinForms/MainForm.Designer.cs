@@ -77,7 +77,7 @@ namespace LowCodeApp.WinForms
             Controls.Add(_menuStrip);
             MainMenuStrip = _menuStrip;
             Name = "MainForm";
-            Text = "WinForms + Codeer.LowCode.Blazor";
+            Text = "WinForms + Elaphos";
             _menuStrip.ResumeLayout(false);
             _menuStrip.PerformLayout();
             ResumeLayout(false);
