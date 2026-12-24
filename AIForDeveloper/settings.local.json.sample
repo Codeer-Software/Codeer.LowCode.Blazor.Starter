@@ -46,6 +46,7 @@
           {
             "type": "command",
             "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"AIForDeveloper/hooks/refresh-design-workspaces.ps1\" \"<デザイナexeのパス>\"",
+            "statusMessage": "デザイナの更新を確認中 (更新があれば AI 用ワークスペースを作り直します。十数秒かかります)",
             "timeout": 600
           }
         ]
@@ -57,6 +58,7 @@
           {
             "type": "command",
             "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"AIForDeveloper/hooks/refresh-design-workspaces.ps1\" \"<デザイナexeのパス>\"",
+            "statusMessage": "デザイナの更新を確認中 (更新があれば AI 用ワークスペースを作り直します。十数秒かかります)",
             "timeout": 600
           }
         ]

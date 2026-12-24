@@ -444,7 +444,10 @@ DesignProjects/*/.codex/rules/codeer-lowcode.rules
 # Machine-specific permissions and hooks at the root (designer's developer-workspace)
 /.codex/hooks.json
 /.codex/rules/codeer-lowcode.rules
-# Secrets and editor state of the design project
+# Machine-specific settings and secrets of the server (paths under this folder, connection strings, keys).
+# The shared part is appsettings.Development.json.sample next to it (AIForDeveloper/claude-code-setup.md "Sharing the folder with a team")
+appsettings.Development.json
+# Secrets and editor state of the design project (the shared part is DesignProjects/<name>/designer.settings.Development.json.sample)
 DesignProjects/*/design/designer.settings.Development.json
 DesignProjects/*/design/.ide/
 # Older layout (workspace at the repository root)

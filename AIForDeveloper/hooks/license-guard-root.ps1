@@ -4,7 +4,7 @@
 # 編集先の取り出しと判定はそちらが持つ。デザインプロジェクトのフォルダ名は、ワークスペース直下で app.clprj を持つフォルダから求める。
 #
 # hook から:  powershell -NoProfile -ExecutionPolicy Bypass -File "AIForDeveloper/hooks/license-guard-root.ps1" "<デザイナexeのパス>"
-# 委ねた先が止めたら (exit 2・理由は標準エラー) そのまま exit 2。それ以外は何も出さず exit 0。ホストのテンプレートが持つ (フックの設定はデザイナの developer-workspace が settings.local.json.sample から生成する)。
+# 委ねた先が止めたら (exit 2・理由は標準エラー) そのまま exit 2。それ以外は何も出さず exit 0。このファイルは BOM 付きの UTF-8 で保存する (Windows PowerShell 5.1 は BOM が無いと日本語を読み違え、構文エラーで止まって編集を止められない)。ホストのテンプレートが持つ (フックの設定はデザイナの developer-workspace が settings.local.json.sample から生成する)。
 
 param(
     [Parameter(Mandatory = $true)][string]$Exe,

@@ -6,6 +6,7 @@
 `AIForDeveloper/` と `DesignProjects/<デザイン名>/` の文書も同じ）。末尾の「Claude Code 固有」の節だけは読み飛ばし、代わりにこのファイルに従う。
 
 - セットアップ（「この URL を見て指示に従って」「セットアップして」）は `AIForDeveloper/claude-code-setup.md`、最新化は `AIForDeveloper/claude-code-update.md` を上から実行する
+- ほかの人が作ったリポジトリを取得した直後（`Source/` と `DesignProjects/` があり、`.codex/hooks.json` も `.claude/settings.local.json` も無い）は、セットアップを最初から実行せず、`AIForDeveloper/claude-code-setup.md` の末尾「チームで共有する」の「取得した側」を実行する（Claude Code と違い、知らせるフックは動かないので自分で確かめる）
 - デザインを触るときは `DesignProjects/<デザイン名>/CLAUDE.md` と `AIForDesigner/CLAUDE.md` も読む（ルートで起動したときは自動では読み込まれない）
 
 ## Codex

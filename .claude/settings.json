@@ -1,5 +1,5 @@
 {
-  "_README": "ホストのルートで Claude Code を起動したときの共通設定 (リポジトリの一部・マシン非依存)。デザイナ exe のパスを含む許可リストとフックは、デザイナの developer-workspace が同じフォルダの settings.local.json (gitignore) に生成する。",
+  "_README": "ホストのルートで Claude Code を起動したときの共通設定 (リポジトリの一部・マシン非依存)。デザイナ exe のパスを含む許可リストとフックは、デザイナの developer-workspace が同じフォルダの settings.local.json (gitignore) に生成する。 フック: SessionStart で AIForDeveloper/hooks/check-local-setup.ps1 が、このマシンにまだ無い設定 (リポジトリを取得した直後) を見つけて知らせる (何も書き換えない)。",
   "permissions": {
     "allow": [
       "Read",
@@ -15,6 +15,19 @@
       "Edit(**/appsettings.Development.json)",
       "Read(**/designer.settings.Development.json)",
       "Edit(**/designer.settings.Development.json)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"AIForDeveloper/hooks/check-local-setup.ps1\"",
+            "timeout": 30
+          }
+        ]
+      }
     ]
   }
 }

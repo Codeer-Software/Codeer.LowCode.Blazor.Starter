@@ -110,6 +110,7 @@ Remove-Item $tmp -Recurse -Force; Remove-Item "$tmp.zip" -Force
 生成するホスト開発のリファレンス）、Step 7 で展開される `DesignProjects\Project\AIForDesigner/`（デザインの作り方）。
 
 > ユーザー自身のリポジトリにしたい場合は `git init` すればよい（zip から書き出すので `.git` は無い。聞かれたときだけ案内する。聞かない）。
+> ほかの人と共有する（push する）前の準備と、取得した人のマシンで動かす手順は、末尾の「チームで共有する」。
 
 ## Step 3. 使う値を固定する（質問はしない）
 
@@ -144,6 +145,8 @@ Remove-Item $tmp -Recurse -Force; Remove-Item "$tmp.zip" -Force
 4. `appsettings.json` を読み、**`DataSourceName` でデータソースを指す配列**（例: アップロードの一時ファイル表 `TemporaryFileTableInfo`）を探す。既存のデータソースの項目が
    あれば、**同じ形で `Main` の項目を足す**（表名・列名は既存の項目と同じにする。テンプレートの DB には同じ表が入っている）。どの設定がデータソースごとに要るかは
    そのときの `appsettings.json` で決まるので、ここに無い名前の配列でも同じ扱いにする。既存の項目が 1 つも無い設定は足さない
+5. 書き換えた `appsettings.Development.json` の雛形を、同じフォルダに `appsettings.Development.json.sample` として作る（中身は同じで、ROOT の絶対パスだけ `<ROOT>` に置き換える）。
+   `appsettings.Development.json` はマシンごとの設定と秘密情報の置き場でリポジトリに入らない（`.gitignore`）ので、リポジトリを取得した人はこの雛形から自分の分を作る（末尾の「チームで共有する」）
 
 テンプレート用のデータソース名と DB ファイル名は、デザイナの GUI も `template-create --data-dir` も同じものを使うので、どのテンプレートでデザインプロジェクトを
 作ってもサーバー側の追加設定は要らない。DB は SQLite（ファイル）なので DB サーバーのインストールは不要。PostgreSQL 等に変えたいという話が出たら、
@@ -252,6 +255,9 @@ Get-Content "<ROOT>\Local\deploy.json"
 `"error"` が無く、`deploy.json` の `success` が `true`、`<ROOT>\Local\Designs\App.zip` が存在する。
 以後このアプリのモジュールはデータソース `Main`（`<ROOT>\Local\Data\main.db`）に作る。
 
+最後に、`design\designer.settings.Development.json` の雛形を `<ROOT>\DesignProjects\Project\designer.settings.Development.json.sample` として作る
+（中身は同じで、ROOT の絶対パスだけ `<ROOT>` に置き換える。`design\` の中には置かない）。元のファイルはリポジトリに入らないので、取得した人はこの雛形から自分の分を作る。
+
 ## Step 7. AI 用ワークスペースを展開する（デザインを AI で編集できるようにする）
 
 ワークスペース＝デザインプロジェクト 1 つ分のフォルダ `<ROOT>\DesignProjects\Project`。その中の `design` がデザイン本体:
@@ -301,7 +307,7 @@ Start-Process -FilePath "<DESIGNER_EXE>" -ArgumentList @("<ROOT>\DesignProjects\
 （PowerShell 5.1 には `-SkipCertificateCheck` が無い。その場合は `http://localhost:<httpポート>` で確認する）。
 ブラウザが開かなければ `Start-Process "<URL>"` で開く。
 
-- ログイン画面が出る。`admin` / `admin`（初回起動でユーザーが 0 件のとき作られる初期ユーザー）。ログイン後はホームと「AppUser」（ユーザー管理）だけの空のアプリ
+- ログイン画面が出る。`admin` / `admin`（テンプレートの DB に入っている初期ユーザー）。ログイン後はホームと「AppUser」（ユーザー管理）だけの空のアプリ
 - デザイナ右上に「トライアル」と表示されるのは正常（ライセンス登録は不要。試用できる）
 
 **起動がうまくいかないときはユーザーにやってもらってよい**: 「Visual Studio で `Source\Hosts\Cookie\LowCodeApp.sln` を開き、
@@ -334,6 +340,75 @@ ROOT に `.vscode/`（`launch.json` / `tasks.json` / `extensions.json`）が同�
 
 ---
 
+## チームで共有する（git に push する・取得した人が動かす）
+
+ROOT を git のリポジトリにして共有するときの手順。**マシンごとに違うもの・秘密情報はリポジトリに入れず、取得した人のマシンで作り直す。**
+
+| リポジトリに入らないもの（`.gitignore`） | 取得した人のマシンでの作り方 |
+|---|---|
+| ビルドの成果物（`bin` / `obj`。デザイナ exe もここ） | ビルドする |
+| `.claude\settings.local.json`・`.codex\`・`AIForDeveloper\_specs\`（デザイナ exe のパス入りの許可とフック） | `developer-workspace` |
+| `DesignProjects\<名前>\AIForDesigner\` など各ワークスペースの生成物 | `ai-workspace` |
+| サーバーの `appsettings.Development.json`（ROOT の絶対パス・接続文字列・鍵） | 隣の `appsettings.Development.json.sample` から作る |
+| `DesignProjects\<名前>\design\designer.settings.Development.json`（デザイナの接続文字列・デプロイ先） | `DesignProjects\<名前>\designer.settings.Development.json.sample` から作る |
+| `Local\`（DB・配信するデザイン `App.zip`・保存したファイル・フォント） | フォルダを作り、DB は受け取るか作り直し、デザインはデプロイし直す |
+
+### 共有する側（最初に push する前に 1 回。設定の項目を足したときも）
+
+ユーザーが「git に push したい」「ほかの人と共有したい」と言ったら、push の前に次を確かめる。
+
+1. **`.gitignore` に上の表のものが入っているか。** ROOT の `.gitignore` に `appsettings.Development.json` の行が無ければ足す（古いテンプレートから作ったフォルダには無い）。
+   既に追跡されているなら、ユーザーに確認してから `git rm --cached <ファイル>` で追跡だけを外す（このマシンのファイルは残る。履歴に秘密情報が残っているかどうかはユーザーに伝える）。
+   **ほかの人がその変更を pull すると、その人のマシンのファイルは消える**（手元で変えていれば pull が止まる）。既に一緒に使っている人には、pull の前に自分のファイルの写しを取っておき、pull の後に戻すよう伝えてもらう
+2. **雛形（`.sample`）があるか。** 無い・古いなら作る。中身は元のファイルと同じ形で、**ROOT の絶対パスを `<ROOT>` に置き換え、秘密情報（パスワード・鍵・トークン・それらを含む接続文字列）の値を空文字にしたもの**。
+   項目名は残す（取得した人が、何を埋めればよいか分かる）。`<ROOT>\Local\...` と `C:\Codeer.LowCode.Blazor.Local\...` の SQLite のパスは秘密ではないので残す
+   - `<ROOT>\Source\Hosts\Cookie\LowCodeApp.Server\appsettings.Development.json.sample`
+   - `<ROOT>\DesignProjects\<名前>\designer.settings.Development.json.sample`（デザインプロジェクトごと。`design\` の中ではなく隣に置く。`design\` の中はデプロイされる）
+3. **DB の作り直しに要るものがリポジトリにあるか。** `DesignProjects\<名前>\ddl\` の DDL が今のテーブルと合っているかをユーザーに確かめる（合っていなければ、取得した人は DB を受け取るしかない）
+4. `git status` で、追跡されるファイルに絶対パス・秘密情報が無いことを確かめてから push する（push はユーザーの指示があったときだけ）
+
+以後、`appsettings.Development.json` / `designer.settings.Development.json` に項目を足したら、同じ項目を（秘密の値は空で）雛形にも足す。
+
+### 取得した側（clone / pull した直後に 1 回）
+
+`Source\` と `DesignProjects\` が既にあり、`.claude\settings.local.json` が無いフォルダは、取得した直後。Claude Code なら、セッションの開始時にフック
+（`AIForDeveloper\hooks\check-local-setup.ps1`）が無いものを知らせる。**Step 2（書き出し）と Step 6（デザインプロジェクトの作成）は実行しない。既にあるデザインプロジェクトを消さない。**
+
+1. **環境**: Step 0 の確認（作業フォルダの項目は除く。ROOT は取得したフォルダ）をして、不足があれば Step 1 を実行する
+2. **ローカルの置き場**: `<ROOT>\Local\Data`、`<ROOT>\Local\Designs`、`<ROOT>\Local\Storages`、`<ROOT>\Local\Font` を作る（以降のコマンドが結果を `<ROOT>\Local\` に書く）。
+   フォント（PDF 出力用）は「うまくいかないとき」の「Excel / PDF 出力でフォントのエラー」の方法で入れる（PDF を出さないなら後でよい）
+3. **ビルドと許可・フック**: Step 5 を実行する（ビルド → `developer-workspace`）
+4. **サーバーの設定**: `appsettings.Development.json` が無ければ、隣の `appsettings.Development.json.sample` を写して `<ROOT>` をこのマシンの ROOT に置き換える（JSON の中なので `\` は `\\`）。
+   値が空の秘密情報は、ユーザーに「共有した人から受け取って入れてください」と項目名を挙げて伝える（値を聞き出してチャットに書かせない。使わない機能の項目は空のままでよい）
+5. **デザイナの設定**: デザインプロジェクトごとに、`design\designer.settings.Development.json` が無ければ `designer.settings.Development.json.sample` から同じように作る
+6. **DB**: `appsettings.Development.json` の `ConnectionStrings` を見て、データソースごとに用意する。**接続文字列が指す SQLite のファイルが既にあるなら、そのデータソースには何もしない**（上書きすると、このマシンのデータが消える）
+   - サーバーの DB（PostgreSQL / SQL Server 等）: 接続文字列が入っていればそのまま使える。何もしない
+   - `<ROOT>\Local\Data\` の SQLite で、**共有した人からファイルを受け取れる**なら、そこに置く（開発用のデータも同じになる。これが確実）
+   - 受け取れないなら作り直す。空のテンプレートの DB（ログイン用の `app_users` と `admin` / `admin` が入っている）を取り出して、その上に `ddl\` を流す:
+     ```powershell
+     $t = "<ROOT>\Local\scratch\template"
+     Start-Process -FilePath "<DESIGNER_EXE>" -Wait -ArgumentList @(
+       "template-create", "--name", "Empty", "--out-dir", "$t\design", "--data-dir", "$t\data", "--deploy-dir", "$t\designs", "--out", "$t\template-create.json")
+     $tc = Get-Content "$t\template-create.json" -Raw -Encoding UTF8 | ConvertFrom-Json
+     if ($tc.error) { throw $tc.error }
+     Copy-Item (Join-Path "$t\data" $tc.dataFiles[0]) "<ROOT>\Local\Data\main.db"      # ファイル名は appsettings.Development.json の接続文字列に合わせる
+     Remove-Item $t -Recurse -Force
+     ```
+     続けて `DesignProjects\<名前>\ddl\` の SQL を、デザイナの `sql`（Step 6 の `--file` の形）で流す（順番はファイルの中身を読んで決める。参照される表が先）。
+     1 つのファイルは途中の文が失敗するとそこで止まり、後ろの文は実行されない。既にある表（`app_users` 等）の `CREATE TABLE` で止まったら、
+     その文を除いた写しを `<ROOT>\Local\scratch\` に作って残りを流す（`ddl\` のファイルは書き換えない）。
+     流し終えたら `designcheck` でモジュールと表が合っているかを確かめ、合わない表があればユーザーに伝える（DDL が今のテーブルより古い）
+7. **デザインの配信**: デザインプロジェクトを `deploy` する（Step 6 の最後の `deploy` と同じコマンド。`<ROOT>\Local\Designs\App.zip` ができる）。
+   デザインプロジェクトが複数あるなら、サーバーで動かすもの 1 つをユーザーに確かめる
+8. **AI 用ワークスペース**: デザインプロジェクトごとに Step 7 の `ai-workspace` を実行する
+9. **起動と確認**: Step 8（証明書）と Step 9（起動）を実行し、ログインできることを確かめる
+10. 何を作ったか・ユーザーが入れる必要のある秘密情報の項目・確かめられなかったことを短く伝える
+
+雛形（`.sample`）がリポジトリに無いときは、共有した側の準備が済んでいない。項目を推測で作らず、ユーザーに「共有した人に、上の『共有する側』の手順で雛形を push してもらってください」と伝える
+（`designer.settings.Development.json` だけなら、SQLite と `<ROOT>\Local\Designs` へのデプロイ先を Step 6 でできる形に合わせて書いてよい）。
+
+---
+
 ## うまくいかないとき
 
 | 症状 | 対処 |
@@ -343,7 +418,7 @@ ROOT に `.vscode/`（`launch.json` / `tasks.json` / `extensions.json`）が同�
 | `dotnet build` で `CLB0001`（ライセンス） | このマシンでトライアルが終了している、または開発ライセンス以外が登録されている。コードやビルドの設定は変えず、ルートの `CLAUDE.md`「ビルドと起動」の手順でライセンスを登録してもらう（「混み合っています」なら時間をおいてビルドし直す） |
 | ビルドは通るが `LowCodeApp.Designer.exe` が無い | `Source\Hosts\Common\LowCodeApp.Designer\bin\Debug\net10.0-windows\` を再確認。無ければ `dotnet build "<ROOT>\Source\Hosts\Common\LowCodeApp.Designer\LowCodeApp.Designer.csproj"` |
 | `template-create` の JSON に `template not found` | `Start-Process -FilePath "<DESIGNER_EXE>" -Wait -ArgumentList @("template-list","--out","<ROOT>\Local\tl.json")` で一覧を出し `folderName` を確認する |
-| `template-create` の JSON に `--out-dir must be empty` | `<ROOT>\DesignProjects\Project\design` に既にファイルがある。中身を確認し、ユーザーの物でなければ削除して再実行 |
+| `template-create` の JSON に `--out-dir must be empty` | `<ROOT>\DesignProjects\Project\design` に既にファイルがある。リポジトリを取得したフォルダなら、それはチームのデザインなので消さない（この手順ではなく「チームで共有する」の「取得した側」を実行する）。そうでなければ中身を確認し、ユーザーの物でなければ削除して再実行 |
 | 頼まれていないサンプル（PatternShowcase 等）を作ってしまった | デザイナを終了 → `DesignProjects\PatternShowcase` を削除 → `C:\Codeer.LowCode.Blazor.Local\Data\sqlite_patterns_v*.db` を削除 → ユーザーのアプリを `deploy "<ROOT>\DesignProjects\Project\design"` でデプロイし直す（App.zip が上書きされる）。ユーザーに何を消したか報告する |
 | `template-create` や `ai-workspace` を実行するとデザイナの **ウィンドウが開いて** JSON ができない | デザイナのパッケージが古い（`template-create` は Codeer.LowCode.Blazor.Designer 1.3.24 以降）。`Source\Hosts\Common\LowCodeApp.Designer\LowCodeApp.Designer.csproj` の `Codeer.LowCode.Blazor.Designer` の版を確認する。このリポジトリを最新から取得していれば起きない |
 | サーバー起動で `address already in use` | ポートが使用中。`launchSettings.json` の `applicationUrl` のポート番号を空いている番号に変えて再起動し、完了メッセージの URL も合わせる |

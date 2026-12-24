@@ -17,6 +17,10 @@
 **[AIForDeveloper/claude-code-setup.md](AIForDeveloper/claude-code-setup.md) を読んで、その手順を上から実行する**（環境確認 → 取得 → ビルド →
 デザインプロジェクト作成 → AI 用ワークスペース展開 → サーバーとデザイナの起動）。質問は最小限、既定値で一本道。
 
+**ほかの人が作ったリポジトリを取得（clone / pull）した直後**（`Source/` と `DesignProjects/` が既にあり、`.claude/settings.local.json` が無い）なら、
+上の手順を最初から実行せず、同じ文書の末尾の **「チームで共有する」の「取得した側」** を実行する（マシンごとの設定と DB を作り直す。既にあるデザインプロジェクトは消さない）。
+ユーザーが「git に push したい」「共有したい」と言ったときは、同じ節の「共有する側」。
+
 ## このフォルダで AI エージェントができること（優先順）
 
 セットアップ後のフォルダ構成。**ホストを触る人はリポジトリのルートで、デザインを作る人は `DesignProjects/<デザイン名>/` で** エージェントを起動する。
@@ -33,7 +37,7 @@
 │   ├── claude-code-update.md        ←   最新化の手順 (同上)
 │   ├── starter-origin.json          ←   書き出し元のテンプレートの版 (最新化で比べる元。コミットする)
 │   ├── settings.local.json.sample   ←   ルートの許可・フックの雛形 (コミット済み。developer-workspace が exe パスを入れて .claude/settings.local.json と .codex/ を作る)
-│   ├── hooks/                       ←   ルート用フック (DesignProjects/*/ のワークスペースを巡回して最新化・ライセンスで編集を止める。コミット済み)
+│   ├── hooks/                       ←   ルート用フック (DesignProjects/*/ のワークスペースを巡回して最新化・ライセンスで編集を止める・リポジトリを取得した直後に無い設定を知らせる。コミット済み)
 │   └── _specs/                      ←   ライブラリの拡張点リファレンス (デザイナの developer-workspace が生成。gitignore)
 ├── Source/                          ← ホストのソース (C#: LowCodeApp.sln / Server / Client / Client.Shared / Designer / LicenseRegisterCli)。最後の手段
 ├── DesignProjects/                  ← デザインプロジェクト (画面・データ・スクリプト)。1 フォルダ = 1 デザイン
@@ -138,7 +142,7 @@ Source/Hosts/Common/LowCodeApp.Designer/bin/Debug/net10.0-windows/LowCodeApp.Des
 
 ## appsettings リファレンス（`appsettings.json` / `appsettings.Development.json`）
 
-`Program.cs` が `builder.Configuration.Bind(SystemConfig.Instance)` で `Infrastructure/SystemConfig.cs` に入れる（セクション名 = プロパティ名。設定を足すときは `SystemConfig` にプロパティを足すだけ）。**接続文字列・鍵など秘密情報は `appsettings.Development.json`（gitignore 対象）か環境変数**。
+`Program.cs` が `builder.Configuration.Bind(SystemConfig.Instance)` で `Infrastructure/SystemConfig.cs` に入れる（セクション名 = プロパティ名。設定を足すときは `SystemConfig` にプロパティを足すだけ）。**接続文字列・鍵など秘密情報は `appsettings.Development.json`（gitignore 対象。項目を足したら、値を空にした同じ項目を隣の雛形 `appsettings.Development.json.sample` にも足す）か環境変数**。
 `appsettings.json` には名前と種別だけ書く。
 
 | キー | 型 | 意味 |
@@ -233,7 +237,7 @@ Tools メニュー（DDL 生成）か CCFD の `sql` CLI で作る。DB プロ�
 
 Claude Code で使うときだけの話。Codex / GitHub Copilot はこの節を読み飛ばし、`AGENTS.md` に従う。
 
-- 許可とフックは `.claude/settings.json`（共通の許可。`appsettings.Development.json` / `designer.settings.Development.json` の読み書きは ask）と `.claude/settings.local.json`（このマシンのデザイナ exe パス入りの許可リストとフック。`developer-workspace` が生成）にある
+- 許可とフックは `.claude/settings.json`（共通の許可。`appsettings.Development.json` / `designer.settings.Development.json` の読み書きは ask。セッションの開始時に、このマシンにまだ無い設定を知らせるフックもここ）と `.claude/settings.local.json`（このマシンのデザイナ exe パス入りの許可リストとフック。`developer-workspace` が生成）にある
 - デザイナ exe の場所が変わったら `developer-workspace` を実行し直す（`.claude/settings.local.json` の hooks 節と CLI 許可、`.codex/` を新しい exe に合わせて更新する。ユーザーが足した許可は残る）
 - `.claude/settings.local.json` は作った・書き換えた時点から同じセッションで効く（再起動は要らない。「次のセッションから」と案内しない）。その後もデザイナの CLI のたびに確認が出るなら設定が読まれていないので、再起動して会話を引き継ぐようユーザーに頼む（ターミナルなら `claude --continue`）
 

@@ -134,7 +134,8 @@ dotnet run --project "$newRepo\Source\Tools\StarterTool" -- update-diff "<ROOT>"
   「.NET の版を上げる必要があります（.NET SDK <版> が必要）」と伝えて確認する
 - **コードも取り込む**（選択 2・3）: `update` / `add` は `$work\new\<path>` をコピーする。`delete` は消す。
   `merge` は base → new の差分をユーザーのファイルに手で当てる（ユーザーの変更は残す）。確認したもの以外は変えない。
-  `appsettings*.json` は**上書きしない**: 最新の版で増えたキーだけを足す（接続文字列・パス・ユーザーが足したデータソースはそのまま）
+  `appsettings*.json` は**上書きしない**: 最新の版で増えたキーだけを足す（接続文字列・パス・ユーザーが足したデータソースはそのまま）。
+  `appsettings.Development.json` に足したキーは、雛形 `appsettings.Development.json.sample` があればそこにも（秘密の値は空で）足す
 - `.claude\settings.local.json`・`.codex\`・`Local\`・`DesignProjects\` はこの手順では触らない（下の Step 7 で各コマンドが更新する）
 
 ## Step 6. ビルドする
