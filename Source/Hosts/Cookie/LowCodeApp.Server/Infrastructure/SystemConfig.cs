@@ -64,6 +64,8 @@ namespace LowCodeApp.Server.Infrastructure
         public ServiceAccount[] ServiceAccounts { get; set; } = [];
         //外部 Web API (WebApiField) の接続先
         public WebApiSettings WebApi { get; set; } = new();
+        //MCP の口 (Claude などがログインした人の権限でデータを読む)。結線は Extras/McpServer
+        public McpSettings Mcp { get; set; } = new();
         public SystemConfigForFront ForFront() => new SystemConfigForFront { CanScriptDebug = CanScriptDebug, UseHotReload = UseHotReload };
     }
 }

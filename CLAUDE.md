@@ -171,6 +171,7 @@ Source/Hosts/Common/LowCodeApp.Designer/bin/Debug/net10.0-windows/LowCodeApp.Des
 | `TotpLogin`（Cookie） | `{ Issuer }` | 認証アプリの二要素認証の表示名。有効・無効はデザイン（`LoginAccountContractField` の TOTP 列）で決まる（Extras の `docs/TwoFactorLogin.md`） |
 | `EmailOtpLogin`（Cookie） | すべて任意 | メールのワンタイムコードの二要素認証（`MailInfraName` / `Subject` / `Body` / `CodeLifetimeMinutes` / `MaxAttempts`）。有効・無効はデザイン（`LoginAccountContractField` の `TwoFactorEmail`）で決まる |
 | `ServiceAccounts`（Cookie） | `[{ Name, User }]` | ジョブが名前で指すサービスアカウント（`Server/Jobs/README.md`）。`Name` = サービスアカウントの名前（`IJob` の `ServiceAccount`、デザイナで作った Job のプロパティ `ServiceAccount` がこれを指す）。`User` = そのユーザーのログイン ID。指していないジョブは起動したユーザーの権限で動く |
+| `Mcp`（Cookie） | すべて任意 | MCP の口（Claude などの MCP のクライアントが、ログインした人の権限でアプリのデータを読む。結線は `Server/Extras/McpServer.cs`）。`Enabled`（既定 false）で口 `/mcp` と認可サーバーを出す。`OAuth.RedirectUris` = クライアントに認める戻り先（claude.ai のコネクターは `https://claude.ai/api/mcp/auth_callback`）、`OAuth.AllowLoopbackRedirect` = この PC で動くクライアント（Claude Code など）を認める、`ModuleDataAccess` = 1 回に返す件数などの上限。クライアントには `https://<アプリの URL>/mcp` を入力する |
 | `Logging` / `AllowedHosts` | | ASP.NET Core 標準 |
 
 **DB を SQLite から PostgreSQL 等に変える手順**: ① `appsettings.json` の `DataSources[].DataSourceType` を変える ② `appsettings.Development.json` の接続文字列を差し替える

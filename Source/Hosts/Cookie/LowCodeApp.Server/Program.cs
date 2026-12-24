@@ -50,6 +50,8 @@ GlobalFontSettings.FontResolver = new CustomFontResolver(SystemConfig.Instance.F
 if (isJob) return await JobRuntime.RunFromCommandLineAsync(args[1..], JobRuntimeHost.Names, (name, jobArgs) => JobRuntimeHost.RunFromCommandLineAsync(builder.Configuration, name, jobArgs));
 
 builder.UseCookieAuthentication();
+//MCP の口 (appsettings の Mcp:Enabled で有効化)
+builder.UseMcpServer();
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddRazorPages();
@@ -167,6 +169,7 @@ if (SystemConfig.Instance.UseHotReload)
 }
 
 app.UseCookieAuthentication();
+app.UseMcpServer();
 
 app.MapRazorPages();
 app.MapControllers();
