@@ -1,7 +1,7 @@
 using Codeer.LowCode.Blazor.Extras.Server.AI.Chat.ModuleDataAccess;
-using Codeer.LowCode.Blazor.Extras.Server.Auth;
 using Codeer.LowCode.Blazor.Extras.Server.Auth.OAuth;
 using Codeer.LowCode.Blazor.Extras.Server.Mcp;
+using Codeer.LowCode.Blazor.DbAccess;
 using LowCodeApp.Client.Shared.Services;
 using LowCodeApp.Server.Infrastructure;
 using ModelContextProtocol.Server;
@@ -9,15 +9,16 @@ using ModelContextProtocol.Server;
 namespace LowCodeApp.Server.Extras
 {
     /// <summary>
-    /// MCP の口 (appsettings の Mcp:Enabled で有効化)。Claude などの MCP のクライアントが、ログインした人の権限でアプリのデータを読む。
-    /// クライアントは Cookie を持てないので、認可サーバー (Extras.Server の OAuthServer) が発行するアクセストークンで認証する
-    /// (ログインは今のログイン画面。未ログインならログイン画面 → 同意画面)。
-    /// 出す道具 (設計の参照・レコードの検索と集計) は Extras.Server の ModuleDataMcpTools で、AI チャットの ModuleDataAccess と同じもの。
+    /// MCP の口 (appsettings の Mcp:Enabled で有効化)。Claude などの MCP のクライアントが、ログインした人の権限でアプリのデータを読む (Mcp:Scopes に data.write を足すと、追加・変更・削除もできる)。
+    /// クライアントはアクセストークンで認証する (ApiAuthorization)。ログインは今のログイン画面で、続けて同意画面が出る。
+    /// 出す道具は Extras.Server の ModuleDataMcpTools。
     /// </summary>
     public static class McpServer
     {
+        public const string Path = "/mcp";
+
         static readonly Lazy<ModuleDataMcpTools> _tools = new(() => new ModuleDataMcpTools(
-            //レコードは接続したユーザーの権限で読む
+            //レコードは接続したユーザーの権限で読み書きする
             userId =>
             {
                 var dataService = new DataService(userId);
@@ -28,19 +29,12 @@ namespace LowCodeApp.Server.Extras
             //SemanticSearchField を置いたモジュールを意味検索 (search_records) で探せるようにする
             semanticSearch: SemanticSearchTable.Service,
             //クライアントに見せる設計は、そのユーザーへ画面用に送るデザイン (ブラウザが受け取るものと同じ範囲。DB の表名・列名は入っていない)
-            designForFront: currentUser => AppDesign.Store.GetCurrent().ForFrontDesignData(new PageLinkUrlResolver(), currentUser)));
+            designForFront: currentUser => AppDesign.Store.GetCurrent().ForFrontDesignData(new PageLinkUrlResolver(), currentUser),
+            isUniqueViolation: DbErrors.IsUniqueViolation));
 
         public static void UseMcpServer(this WebApplicationBuilder builder)
         {
-            var settings = SystemConfig.Instance.Mcp;
-            if (!settings.Enabled) return;
-
-            //アクセストークンの発行と認証。セッションの印の照合は Cookie (CookieAuthentication.cs の OnValidatePrincipal) と同じユーザーの表で行う
-            builder.Services.AddAuthentication().AddOAuthServer(settings.OAuth, http =>
-            {
-                var dataService = http.RequestServices.GetRequiredService<DataService>();
-                return LoginAccountStore.Create(dataService.Design.DesignData, dataService.DbAccess);
-            });
+            if (!SystemConfig.Instance.Mcp.Enabled) return;
 
             builder.Services.AddMcpServer(options =>
                 {
@@ -49,10 +43,11 @@ namespace LowCodeApp.Server.Extras
                 })
                 .WithHttpTransport(options =>
                 {
-                    //リクエストごとに、アクセストークンのユーザーの権限で動く道具を載せる
+                    //リクエストごとに、アクセストークンのユーザーの権限で動く道具を載せる (セッションを持つ設定に変えると、最初の要求のユーザーの道具が使われ続ける)
                     options.ConfigureSessionOptions = (http, mcp, cancellationToken) =>
                     {
-                        mcp.ToolCollection = [.. _tools.Value.CreateTools(LoginPrincipal.GetUserId(http.User), http.RequestAborted).Select(tool => McpServerTool.Create(tool))];
+                        mcp.ToolCollection = [.. _tools.Value.CreateTools(http).Select(tool => McpServerTool.Create(tool,
+                            new McpServerToolCreateOptions { Title = tool.Title, ReadOnly = tool.IsReadOnly, Destructive = tool.IsDestructive }))];
                         return Task.CompletedTask;
                     };
                 });
@@ -60,12 +55,7 @@ namespace LowCodeApp.Server.Extras
 
         public static void UseMcpServer(this WebApplication app)
         {
-            var settings = SystemConfig.Instance.Mcp;
-            if (!settings.Enabled) return;
-
-            //クライアントの登録とメタデータの口 (認可とトークンの口は認証のミドルウェアが受ける)
-            app.MapOAuthServer();
-            app.MapMcp(settings.OAuth.ResourcePath).RequireAuthorization(OAuthServer.AuthorizationPolicy);
+            if (SystemConfig.Instance.Mcp.Enabled) app.MapMcp(Path).RequireAuthorization(OAuthServer.ReadPolicy);
         }
     }
 }

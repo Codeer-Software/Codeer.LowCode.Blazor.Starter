@@ -50,8 +50,10 @@ GlobalFontSettings.FontResolver = new CustomFontResolver(SystemConfig.Instance.F
 if (isJob) return await JobRuntime.RunFromCommandLineAsync(args[1..], JobRuntimeHost.Names, (name, jobArgs) => JobRuntimeHost.RunFromCommandLineAsync(builder.Configuration, name, jobArgs));
 
 builder.UseCookieAuthentication();
-//MCP の口 (appsettings の Mcp:Enabled で有効化)
+//MCP の口と REST の API (appsettings の Mcp:Enabled / RestApi:Enabled で有効化)
+builder.UseApiAuthorization();
 builder.UseMcpServer();
+builder.UseRestApi();
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddRazorPages();
@@ -159,6 +161,7 @@ app.Use(async (context, next) =>
     await next();
 });
 
+app.UseRestApi();
 app.UseRouting();
 //監査ログは認証・認可の前に置く (401/403 も記録するため)
 app.UseAuditLog();
@@ -169,7 +172,9 @@ if (SystemConfig.Instance.UseHotReload)
 }
 
 app.UseCookieAuthentication();
+app.UseApiAuthorization();
 app.UseMcpServer();
+app.MapRestApi();
 
 app.MapRazorPages();
 app.MapControllers();

@@ -6,6 +6,7 @@ using Codeer.LowCode.Blazor.Extras.Server.AI.Embedding;
 using Codeer.LowCode.Blazor.Extras.Server.Mail;
 using Codeer.LowCode.Blazor.Extras.Server.FileManagement;
 using Codeer.LowCode.Blazor.Extras.Server.Auth;
+using Codeer.LowCode.Blazor.Extras.Server.Auth.OAuth;
 using Codeer.LowCode.Blazor.Extras.Server.AuditLog;
 using Codeer.LowCode.Blazor.Extras.Server.WebApi;
 using Codeer.LowCode.Blazor.Extras.Server.Jobs;
@@ -60,12 +61,16 @@ namespace LowCodeApp.Server.Infrastructure
         public EmailOtpLoginSettings EmailOtpLogin { get; set; } = new();
         //監査ログ。出力先は Extras/AuditSinkTable
         public AuditLogSettings AuditLog { get; set; } = new();
-        //ジョブが名前で指すサービスアカウント (ジョブを動かすユーザー。Jobs/README.md)
+        //ジョブと、OAuthServer のクライアント (サーバー間連携) が名前で指すサービスアカウント (動かすユーザー。Jobs/README.md)
         public ServiceAccount[] ServiceAccounts { get; set; } = [];
         //外部 Web API (WebApiField) の接続先
         public WebApiSettings WebApi { get; set; } = new();
         //MCP の口 (Claude などがログインした人の権限でデータを読む)。結線は Extras/McpServer
         public McpSettings Mcp { get; set; } = new();
+        //REST の API (ほかのシステムがレコードを読み書きする)。結線は Extras/RestApi
+        public RestApiSettings RestApi { get; set; } = new();
+        //MCP の口と REST の API のアクセストークンを発行する認可サーバー。結線は Extras/ApiAuthorization
+        public OAuthServerSettings OAuthServer { get; set; } = new();
         public SystemConfigForFront ForFront() => new SystemConfigForFront { CanScriptDebug = CanScriptDebug, UseHotReload = UseHotReload };
     }
 }
