@@ -28,6 +28,18 @@ namespace LowCodeApp.Server.Controllers
         public async ValueTask DisposeAsync()
             => await _dataService.DisposeAsync();
 
+        [HttpGet("me"), Authorize(Policy = OAuthServer.ReadPolicy), Audit(AuditCategory.DataRead)]
+        public Task<IActionResult> MeAsync() => _api.GetMeAsync(HttpContext);
+
+        [HttpGet("modules"), Authorize(Policy = OAuthServer.ReadPolicy), Audit(AuditCategory.DataRead)]
+        public Task<IActionResult> ModulesAsync() => _api.GetModulesAsync(HttpContext);
+
+        [HttpGet("modules/{module}"), Authorize(Policy = OAuthServer.ReadPolicy), Audit(AuditCategory.DataRead)]
+        public Task<IActionResult> ModuleAsync(string module) => _api.GetModuleAsync(HttpContext, module);
+
+        [HttpGet("openapi.json"), Authorize(Policy = OAuthServer.ReadPolicy), Audit(AuditCategory.DataRead)]
+        public Task<IActionResult> OpenApiAsync() => _api.GetOpenApiAsync(HttpContext);
+
         [HttpGet("records/{module}"), Authorize(Policy = OAuthServer.ReadPolicy), Audit(AuditCategory.DataRead)]
         public Task<IActionResult> ListAsync(string module) => _api.GetRecordsAsync(HttpContext, module);
 

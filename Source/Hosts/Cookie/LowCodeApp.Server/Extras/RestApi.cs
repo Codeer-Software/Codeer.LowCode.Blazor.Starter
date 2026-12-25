@@ -2,6 +2,7 @@ using Codeer.LowCode.Blazor.DbAccess;
 using Codeer.LowCode.Blazor.Extras.Server.Auth;
 using Codeer.LowCode.Blazor.Extras.Server.Auth.OAuth;
 using Codeer.LowCode.Blazor.Extras.Server.RestApi;
+using LowCodeApp.Client.Shared.Services;
 using LowCodeApp.Server.Infrastructure;
 using System.Threading.RateLimiting;
 
@@ -23,12 +24,13 @@ namespace LowCodeApp.Server.Extras
             if (!settings.Enabled) return;
 
             settings.Options.IsUniqueViolation = DbErrors.IsUniqueViolation;
+            settings.Options.ApplicationName ??= builder.Environment.ApplicationName;
             settings.Options.ShowServerErrorDetail = builder.Environment.IsDevelopment();
             builder.Services.AddScoped(services =>
             {
                 var dataService = services.GetRequiredService<DataService>();
                 return new RestApiService(dataService.ModuleDataIO, dataService.TemporaryFileManager, dataService.Design.DesignData, settings.Options,
-                    services.GetRequiredService<ILogger<RestApiService>>());
+                    services.GetRequiredService<ILogger<RestApiService>>(), new PageLinkUrlResolver());
             });
 
             //同時に処理する数の上限 (つないだプログラムとユーザーの組ごと)。超えた要求は 429
