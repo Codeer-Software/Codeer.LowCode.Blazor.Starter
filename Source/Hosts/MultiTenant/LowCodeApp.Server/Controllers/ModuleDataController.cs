@@ -109,6 +109,14 @@ namespace LowCodeApp.Server.Controllers
                 "application/json");
         }
 
+        //リソースのフォルダの中のファイルの一覧 (AppMetadataField の「一緒に入れるフォルダ」が使う)
+        [HttpGet("resource_paths")]
+        public async Task<IReadOnlyList<string>> GetResourcePathsAsync(string? folder)
+        {
+            await _dataService.InitializeAsync();
+            return DesignerService.GetResourcePaths(_dataService.TenantKey, folder ?? string.Empty);
+        }
+
         [HttpGet("resource")]
         public async Task<IActionResult> GetResourceAsync(string? resource)
         {
