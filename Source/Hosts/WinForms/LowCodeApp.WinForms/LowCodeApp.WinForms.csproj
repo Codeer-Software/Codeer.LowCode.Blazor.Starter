@@ -7,7 +7,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Codeer.LowCode.Blazor.Extras.Server" Version="0.43.0-mcp21" />
+    <PackageReference Include="Codeer.LowCode.Blazor.Extras.Server" Version="0.43.0-mcp23" />
     <PackageReference Include="Azure.Identity" Version="1.21.0" />
     <PackageReference Include="System.Net.Http.WinHttpHandler" Version="10.0.16" />
     <PackageReference Include="Microsoft.AspNetCore.Components.WebView.WindowsForms" Version="10.0.110" />
@@ -19,7 +19,7 @@
     <PackageReference Include="Microsoft.CodeAnalysis.Common" Version="5.9.0" />
     <PackageReference Include="Microsoft.CodeAnalysis.Workspaces.Common" Version="5.9.0" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="5.9.0" />
-    <PackageReference Include="Codeer.LowCode.Blazor" Version="1.4.12-mcp1" />
+    <PackageReference Include="Codeer.LowCode.Blazor" Version="1.4.12-mcp2" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\Common\LowCodeApp.Client.Shared\LowCodeApp.Client.Shared.csproj" />
