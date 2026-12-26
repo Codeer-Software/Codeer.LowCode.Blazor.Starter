@@ -1,3 +1,4 @@
+using Codeer.LowCode.Blazor.Extras.Server.AI.Chat;
 using Codeer.LowCode.Blazor.Extras.Server.AI.Chat.ModuleDataAccess;
 using Codeer.LowCode.Blazor.Extras.Server.Auth.OAuth;
 using Codeer.LowCode.Blazor.Extras.Server.Mcp;
@@ -30,22 +31,22 @@ namespace LowCodeApp.Server.Extras
             semanticSearch: SemanticSearchTable.Service,
             //クライアントに見せる設計は、そのユーザーへ画面用に送るデザイン (ブラウザが受け取るものと同じ範囲。DB の表名・列名は入っていない)
             designForFront: currentUser => AppDesign.Store.GetCurrent().ForFrontDesignData(new PageLinkUrlResolver(), currentUser),
-            isUniqueViolation: DbErrors.IsUniqueViolation));
+            isUniqueViolation: DbErrors.IsUniqueViolation,
+            //業務の説明 (設計から分からない決まり)
+            documents: () => SystemConfig.Instance.Mcp.DocumentFolder is { Length: > 0 } folder ? AIChatDocument.ReadResources(SystemConfig.Instance.DesignFileDirectory, folder) : []));
 
         public static void UseMcpServer(this WebApplicationBuilder builder)
         {
             if (!SystemConfig.Instance.Mcp.Enabled) return;
 
             builder.Services.AddMcpServer(options =>
-                {
-                    options.ServerInfo = new() { Name = builder.Environment.ApplicationName, Version = "1.0" };
-                    options.ServerInstructions = _tools.Value.GetInstructions();
-                })
+                    options.ServerInfo = new() { Name = builder.Environment.ApplicationName, Version = "1.0" })
                 .WithHttpTransport(options =>
                 {
                     //リクエストごとに、アクセストークンのユーザーの権限で動く道具を載せる (セッションを持つ設定に変えると、最初の要求のユーザーの道具が使われ続ける)
                     options.ConfigureSessionOptions = (http, mcp, cancellationToken) =>
                     {
+                        mcp.ServerInstructions = _tools.Value.GetInstructions();
                         mcp.ToolCollection = [.. _tools.Value.CreateTools(http).Select(tool => McpServerTool.Create(tool,
                             new McpServerToolCreateOptions { Title = tool.Title, ReadOnly = tool.IsReadOnly, Destructive = tool.IsDestructive }))];
                         return Task.CompletedTask;
