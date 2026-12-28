@@ -29,7 +29,12 @@ namespace LowCodeApp.Server.Extras
                     var dataService = http.RequestServices.GetRequiredService<DataService>();
                     return LoginAccountStore.Create(dataService.Design.DesignData, dataService.DbAccess);
                 },
-                SystemConfig.Instance.ServiceAccounts);
+                SystemConfig.Instance.ServiceAccounts,
+                http =>
+                {
+                    var dataService = http.RequestServices.GetRequiredService<DataService>();
+                    return ApiClientStore.Create(dataService.Design.DesignData, dataService.DbAccess);
+                });
         }
 
         public static void UseApiAuthorization(this WebApplication app)
