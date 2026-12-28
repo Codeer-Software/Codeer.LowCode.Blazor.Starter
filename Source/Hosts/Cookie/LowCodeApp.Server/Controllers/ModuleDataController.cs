@@ -112,6 +112,11 @@ namespace LowCodeApp.Server.Controllers
                 await BulkFileTransfer.ParseFileAsync(_dataService.Design.DesignData, _dataService.ModuleDataIO, moduleName, Request.Body)),
                 "application/json");
 
+        //リソースのフォルダの中のファイルの一覧 (AppMetadataField の「一緒に入れるフォルダ」が使う)
+        [HttpGet("resource_paths")]
+        public IReadOnlyList<string> GetResourcePaths(string? folder)
+            => AppDesign.Store.GetResourcePaths(folder ?? string.Empty);
+
         [HttpGet("resource")]
         public IActionResult GetResourceAsync(string? resource)
         {

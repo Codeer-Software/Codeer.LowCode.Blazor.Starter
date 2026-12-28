@@ -65,5 +65,11 @@ namespace LowCodeApp.Server.Infrastructure
             }
             return DesignDataFileManager.GetResource(existTenant ? tenantPath : mainPath, resourcePath);
         }
+
+        //GetResource と同じく、テナントのものと Main のものを合わせる
+        internal static IReadOnlyList<string> GetResourcePaths(string tenantKey, string folder)
+            => new[] { tenantKey, "Main" }
+                .SelectMany(e => DesignDataFileManager.GetResourcePaths(Path.Combine(SystemConfig.Instance.DesignFileDirectory, e), folder))
+                .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
     }
 }

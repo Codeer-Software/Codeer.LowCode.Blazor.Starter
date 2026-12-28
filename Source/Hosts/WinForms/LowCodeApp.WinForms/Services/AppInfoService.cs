@@ -73,6 +73,9 @@ namespace LowCodeApp.WinForms.Services
             return AppDesign.Store.GetResource(resourcePath ?? string.Empty);
         }
 
+        public Task<IReadOnlyList<string>?> GetResourcePathsAsync(string folder)
+            => Task.FromResult<IReadOnlyList<string>?>(AppDesign.Store.GetResourcePaths(folder));
+
         void InvokeHotReload() => _navigationManager.Refresh(true);
     }
 }

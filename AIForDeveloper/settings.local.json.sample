@@ -31,6 +31,7 @@
       "Bash(\"<デザイナexeのパス>\" edit-history-setup:*)",
       "Bash(\"<デザイナexeのパス>\" audit-log-setup:*)",
       "Bash(\"<デザイナexeのパス>\" tag-setup:*)",
+      "Bash(\"<デザイナexeのパス>\" api-client-setup:*)",
       "Bash(dotnet build:*)",
       "Bash(dotnet test:*)",
       "Bash(dotnet run:*)",
