@@ -44,6 +44,7 @@ namespace LowCodeApp.Server.Extras
                 .WithHttpTransport(options =>
                 {
                     //リクエストごとに、アクセストークンのユーザーの権限で動く道具を載せる (セッションを持つ設定に変えると、最初の要求のユーザーの道具が使われ続ける)
+                    options.Stateless = true;
                     options.ConfigureSessionOptions = (http, mcp, cancellationToken) =>
                     {
                         mcp.ServerInstructions = _tools.Value.GetInstructions();
