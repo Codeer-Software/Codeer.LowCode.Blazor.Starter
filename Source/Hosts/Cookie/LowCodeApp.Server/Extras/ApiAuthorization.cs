@@ -6,6 +6,7 @@ namespace LowCodeApp.Server.Extras
 {
     /// <summary>
     /// 外部のプログラムの認証 (OAuth 2.1 のアクセストークン)。MCP の口 (McpServer) か REST の API (RestApi) を有効にすると動く。設定は appsettings の OAuthServer。
+    /// 誰が外からつなげるかは、ユーザーごとの許可 (デザインの ApiAccessField。デザイナの Tools > API アクセス許可のセットアップ) で決まる。
     /// 自分の口を足すときは CreateResources に足し、その口に OAuthServer.ReadPolicy / WritePolicy を付ける。
     /// </summary>
     public static class ApiAuthorization
@@ -13,8 +14,8 @@ namespace LowCodeApp.Server.Extras
         static List<OAuthResource> CreateResources()
         {
             var resources = new List<OAuthResource>();
-            if (SystemConfig.Instance.Mcp.Enabled) resources.Add(new OAuthResource(McpServer.Path, SystemConfig.Instance.Mcp.Scopes));
-            if (SystemConfig.Instance.RestApi.Enabled) resources.Add(new OAuthResource(RestApi.Path, SystemConfig.Instance.RestApi.Scopes));
+            if (SystemConfig.Instance.Mcp.Enabled) resources.Add(new OAuthResource(McpServer.Path, OAuthResourceKind.Mcp));
+            if (SystemConfig.Instance.RestApi.Enabled) resources.Add(new OAuthResource(RestApi.Path, OAuthResourceKind.Rest));
             return resources;
         }
 
@@ -30,10 +31,11 @@ namespace LowCodeApp.Server.Extras
                     return LoginAccountStore.Create(dataService.Design.DesignData, dataService.DbAccess);
                 },
                 SystemConfig.Instance.ServiceAccounts,
+                //ユーザーごとの許可 (つなぎ方・REST / MCP・書き込み) はユーザーの表から読む
                 http =>
                 {
                     var dataService = http.RequestServices.GetRequiredService<DataService>();
-                    return ApiClientStore.Create(dataService.Design.DesignData, dataService.DbAccess);
+                    return ApiAccessStore.Create(dataService.Design.DesignData, dataService.DbAccess);
                 });
         }
 

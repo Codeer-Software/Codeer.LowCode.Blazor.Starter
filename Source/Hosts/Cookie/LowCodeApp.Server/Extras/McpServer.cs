@@ -10,7 +10,7 @@ using ModelContextProtocol.Server;
 namespace LowCodeApp.Server.Extras
 {
     /// <summary>
-    /// MCP の口 (appsettings の Mcp:Enabled で有効化)。Claude などの MCP のクライアントが、ログインした人の権限でアプリのデータを読む (Mcp:Scopes に data.write を足すと、追加・変更・削除もできる)。
+    /// MCP の口 (appsettings の Mcp:Enabled で有効化)。Claude などの MCP のクライアントが、ログインした人の権限でアプリのデータを読む (その人に書き込みを許していれば、追加・変更・削除もできる)。
     /// クライアントはアクセストークンで認証する (ApiAuthorization)。ログインは今のログイン画面で、続けて同意画面が出る。
     /// 出す道具は Extras.Server の ModuleDataMcpTools。
     /// </summary>

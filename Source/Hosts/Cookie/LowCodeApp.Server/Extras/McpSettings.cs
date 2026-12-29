@@ -8,9 +8,6 @@ namespace LowCodeApp.Server.Extras
         /// <summary>MCP の口を出すか。</summary>
         public bool Enabled { get; set; }
 
-        /// <summary>この口で使わせるスコープ。data.read = 読む、data.write = 追加・変更・削除 (書く道具が出る)。</summary>
-        public string[] Scopes { get; set; } = [];
-
         /// <summary>AI に渡す業務の説明 (.md / .txt) のフォルダ。デザインの Resources からの相対パス。空なら渡さない。接続した人の全員に渡る。</summary>
         public string DocumentFolder { get; set; } = string.Empty;
 

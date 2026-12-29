@@ -8,9 +8,6 @@ namespace LowCodeApp.Server.Extras
         /// <summary>API を出すか。</summary>
         public bool Enabled { get; set; }
 
-        /// <summary>この口で使わせるスコープ。data.read = 読む、data.write = 追加・変更・削除。</summary>
-        public string[] Scopes { get; set; } = [];
-
         /// <summary>同時に処理する要求の数の上限 (つないだプログラムとユーザーの組ごと)。</summary>
         public int MaxConcurrentRequests { get; set; } = 10;
 
