@@ -6,7 +6,7 @@ namespace LowCodeApp.Server.Extras
 {
     /// <summary>
     /// 外部のプログラムの認証 (OAuth 2.1 のアクセストークン)。MCP の口 (McpServer) か REST の API (RestApi) を有効にすると動く。設定は appsettings の OAuthServer。
-    /// 口を足すときは CreateResources に足し、その口に OAuthServer.ReadPolicy / WritePolicy を付ける。
+    /// 自分の口を足すときは CreateResources に足し、その口に OAuthServer.ReadPolicy / WritePolicy を付ける。
     /// </summary>
     public static class ApiAuthorization
     {

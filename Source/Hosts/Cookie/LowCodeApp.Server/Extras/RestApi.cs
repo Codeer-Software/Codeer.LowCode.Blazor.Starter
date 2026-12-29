@@ -10,13 +10,12 @@ namespace LowCodeApp.Server.Extras
 {
     /// <summary>
     /// REST の API (appsettings の RestApi:Enabled で有効化)。ほかのシステムが、アクセストークンのユーザーの権限でレコードを読み書きする。
-    /// 口は Controllers/RestApiController、認証は ApiAuthorization。
+    /// 口 (ルート・読む口と書く口のスコープ・監査の分類) は Extras.Server の MapRestApi が開く。認証は ApiAuthorization。
     /// </summary>
     public static class RestApi
     {
-        //Controllers/RestApiController のルートと同じにする
         public const string Path = "/api/v1";
-        public const string RateLimitPolicy = "RestApi";
+        const string RateLimitPolicy = "RestApi";
 
         public static void UseRestApi(this WebApplicationBuilder builder)
         {
@@ -26,13 +25,6 @@ namespace LowCodeApp.Server.Extras
             settings.Options.IsUniqueViolation = DbErrors.IsUniqueViolation;
             settings.Options.ApplicationName ??= builder.Environment.ApplicationName;
             settings.Options.ShowServerErrorDetail = builder.Environment.IsDevelopment();
-            builder.Services.AddScoped(services =>
-            {
-                var dataService = services.GetRequiredService<DataService>();
-                return new RestApiService(dataService.ModuleDataIO, dataService.TemporaryFileManager, dataService.Design.DesignData, settings.Options,
-                    services.GetRequiredService<ILogger<RestApiService>>(), new PageLinkUrlResolver());
-            });
-
             //同時に処理する数の上限 (つないだプログラムとユーザーの組ごと)。超えた要求は 429
             builder.Services.AddRateLimiter(options =>
             {
@@ -48,7 +40,7 @@ namespace LowCodeApp.Server.Extras
             });
         }
 
-        //ルーティングの前に呼ぶ (無効のときは Controller に届く前に 404 を返す)
+        //ルーティングの前に呼ぶ (無効のときは画面 (index.html) ではなく 404 を返す)
         public static void UseRestApi(this WebApplication app)
         {
             if (!SystemConfig.Instance.RestApi.Enabled) app.Map(Path, api => api.Run(NotFoundAsync));
@@ -57,10 +49,16 @@ namespace LowCodeApp.Server.Extras
         //認証・認可の後に呼ぶ (上限をユーザーごとに数える)
         public static void MapRestApi(this WebApplication app)
         {
-            if (!SystemConfig.Instance.RestApi.Enabled) return;
+            var settings = SystemConfig.Instance.RestApi;
+            if (!settings.Enabled) return;
             app.UseRateLimiter();
-            //無い口には画面 (index.html) ではなく 404 を返す
-            app.MapFallback(Path + "/{**path}", NotFoundAsync);
+            //レコードはアクセストークンのユーザーの権限で読み書きする
+            app.MapRestApi(Path, http =>
+            {
+                var dataService = http.RequestServices.GetRequiredService<DataService>();
+                return new RestApiService(dataService.ModuleDataIO, dataService.TemporaryFileManager, dataService.Design.DesignData, settings.Options,
+                    http.RequestServices.GetRequiredService<ILogger<RestApiService>>(), new PageLinkUrlResolver());
+            }).RequireRateLimiting(RateLimitPolicy);
         }
 
         static Task NotFoundAsync(HttpContext http)
